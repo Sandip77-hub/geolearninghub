@@ -1,0 +1,103 @@
+/* =========================
+   DASHBOARD CONTAINER
+========================= */
+
+.content{
+    padding:30px;
+}
+
+/* =========================
+   NOTICE SECTION
+========================= */
+
+.notice-container{
+    margin-bottom:25px;
+}
+
+.notice-title{
+    background:#508ca7;
+    color:white;
+    padding:12px 15px;
+    font-size:20px;
+    font-weight:bold;
+    border-radius:8px 8px 0 0;
+}
+
+.notice-box{
+    background:white;
+    padding:15px;
+    border:1px solid #ddd;
+    border-radius:0 0 8px 8px;
+}
+
+/* NOTICE ITEMS */
+
+.notice-item{
+    padding:12px 5px;
+    font-size:20px;
+    line-height:1.6;
+    color:#1e293b;
+}
+
+.notice-item strong{
+    font-size:22px;
+    color:#0f172a;
+}
+
+.notice-item span{
+    font-size:18px;
+    color:#475569;
+}
+
+.notice-box hr{
+    border:0;
+    border-top:1px solid #eee;
+    margin:10px 0;
+}
+
+/* =========================
+   DASHBOARD CARDS (FIXED)
+========================= */
+
+.dashboard-cards{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+/* EACH CARD */
+
+.card{
+    flex:1;
+    min-width:220px;
+
+    background:white;
+    padding:25px;
+
+    border-radius:12px;
+
+    box-shadow:0px 3px 12px rgba(0,0,0,0.1);
+
+    text-align:center;
+
+    transition:0.3s;
+}
+
+/* HOVER EFFECT */
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+/* CARD TEXT */
+
+.card h2{
+    font-size:30px;
+    color:#1e293b;
+}
+
+.card p{
+    font-size:16px;
+    color:#64748b;
+}

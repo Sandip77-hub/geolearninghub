@@ -1,0 +1,183 @@
+/* NOTICE PAGE */
+
+.notice-page{
+
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+
+    padding-top:40px;
+}
+
+/* NOTICE CARD */
+
+.notice-card{
+
+    width:600px;
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:12px;
+
+    box-shadow:0px 4px 15px rgba(0,0,0,0.1);
+}
+
+/* TITLE */
+
+.notice-card h2{
+
+    margin-bottom:25px;
+
+    color:#1e293b;
+
+    text-align:center;
+
+    font-size:28px;
+}
+
+/* LABELS */
+
+.notice-card label{
+
+    display:block;
+
+    margin-bottom:8px;
+
+    margin-top:15px;
+
+    font-weight:bold;
+
+    color:#334155;
+}
+
+/* INPUTS */
+
+.notice-card input,
+.notice-card textarea{
+
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #cbd5e1;
+
+    border-radius:8px;
+
+    font-size:16px;
+
+    outline:none;
+
+    transition:0.3s;
+}
+
+/* INPUT FOCUS */
+
+.notice-card input:focus,
+.notice-card textarea:focus{
+
+    border-color:#2563eb;
+
+    box-shadow:0px 0px 5px rgba(37,99,235,0.3);
+}
+
+/* TEXTAREA */
+
+.notice-card textarea{
+
+    height:180px;
+
+    resize:none;
+}
+
+/* SAVE BUTTON */
+
+.notice-card button{
+
+    width:100%;
+
+    margin-top:25px;
+
+    padding:14px;
+
+    background:#16a34a;
+
+    color:white;
+
+    border:none;
+
+    border-radius:8px;
+
+    font-size:17px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+/* HOVER */
+
+.notice-card button:hover{
+
+    background:#15803d;
+}
+
+/* TOAST MESSAGE */
+
+.toast{
+
+    position:fixed;
+
+    top:90px;
+    right:30px;
+
+    min-width:300px;
+
+    padding:15px 20px;
+
+    border-radius:8px;
+
+    color:white;
+
+    font-size:16px;
+    font-weight:bold;
+
+    box-shadow:0px 4px 12px rgba(0,0,0,0.2);
+
+    z-index:9999;
+
+    animation:slideIn 0.5s ease;
+}
+
+/* SUCCESS */
+
+.toast-success{
+
+    background:#16a34a;
+}
+
+/* ERROR */
+
+.toast-error{
+
+    background:#dc2626;
+}
+
+/* ANIMATION */
+
+@keyframes slideIn{
+
+    from{
+        opacity:0;
+        transform:translateX(100%);
+    }
+
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
