@@ -131,9 +131,7 @@ if(isset($_POST['submit_exam']) && !$is_submitted && !empty($qids)){
 }
 
 /* =========================
-   FEEDBACK RELEASE TIME GATE (Nepal Time, always 7:10 PM / 19:10)
-   Feedback & Explanation button stays disabled until this time so
-   nobody can see answers/explanations before everyone has finished.
+   FEEDBACK RELEASE TIME GATE (Nepal Time, always 9:00 PM / 21:00)
 ========================= */
 $nepaliTz         = new DateTimeZone('Asia/Kathmandu');
 $nowNepal         = new DateTime('now', $nepaliTz);
@@ -158,7 +156,6 @@ html, body {
     user-select: none;          /* Standard */
 }
 
-/* Hide complete workspace container if print options or save-to-pdf is called */
 @media print {
     body, .main-container, .secure-workspace {
         display: none !important;
@@ -170,7 +167,7 @@ html, body {
     display: flex;
     width: 100%;
     max-width: 100%;
-    height: calc(100vh - 60px); /* Primary desktop viewport boundaries locking setup */
+    height: calc(100vh - 60px);
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -180,14 +177,13 @@ html, body {
     padding: 30px;
     background-color: #f8fafc;
     height: 100%;
-    min-width: 0; /* Ensures inner nested flex-child text items don't overflow parent boundaries */
+    min-width: 0;
     box-sizing: border-box;
 }
 
-/* ── CONTAINER STRUCTURAL ENGINE FOR DESKTOP VIEWPORTS ── */
 .exam-box {
     width: 100%;
-    max-width: 900px;
+    max-width: 1240px;
     margin: 0 auto;
     height: 100%;
     display: flex;
@@ -195,7 +191,6 @@ html, body {
     box-sizing: border-box;
 }
 
-/* Header section remains completely static/frozen at the top */
 .exam-header-sticky-block {
     flex-shrink: 0;
     box-sizing: border-box;
@@ -222,7 +217,6 @@ html, body {
     gap: 15px;
 }
 
-/* ── STICKY COUNTDOWN TIMER MODULE ── */
 .timer-container {
     background: rgba(255, 255, 255, 0.15);
     backdrop-filter: blur(4px);
@@ -315,7 +309,6 @@ html, body {
 .btn-submit:hover { background-color: #059669; }
 .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; box-shadow: none; }
 
-/* Mini localized override styling for header submission button */
 .btn-submit-header {
     padding: 10px 20px;
     font-size: 14px;
@@ -344,16 +337,25 @@ html, body {
 .btn-back { background-color: #64748b; color: white; }
 .btn-back:hover { background-color: #475569; }
 
+/* ── DUAL COLUMN FLEX VIEWPORT LAYOUT ── */
+.exam-split-wrapper {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+    min-height: 0;
+    overflow: hidden;
+}
+
 /* ── ISOLATED SCROLL LAYER FOR QUESTIONS ── */
 .questions-scroll-viewport {
     flex: 1;
     overflow-y: auto;
-    padding-right: 8px;  /* Clearance spacer padding for the scrollbar tracking channel */
-    padding-bottom: 40px; /* Workspace dynamic trailing cushion buffer */
+    padding-right: 8px;
+    padding-bottom: 40px;
     box-sizing: border-box;
+    scroll-behavior: smooth;
 }
 
-/* Custom scrollbar interface styles for internal viewport window */
 .questions-scroll-viewport::-webkit-scrollbar {
     width: 6px;
 }
@@ -367,6 +369,128 @@ html, body {
 }
 .questions-scroll-viewport::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
+}
+
+/* ── COMPACT CIRCULAR QUESTION PALETTE SIDEBAR ── */
+.q-palette-container {
+    width: 250px;
+    flex-shrink: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-sizing: border-box;
+    height: 100%;
+}
+
+.q-palette-header {
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.q-palette-header h4 {
+    margin: 0;
+    font-size: 14px;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.q-status-summary {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+.q-status-summary strong {
+    color: #0f172a;
+}
+
+.q-palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+    gap: 5px;
+    overflow-y: hidden;
+    align-content: start;
+    flex: 1;
+}
+
+.q-nav-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-weight: 600;
+    font-size: 11px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    user-select: none;
+    padding: 0;
+    box-sizing: border-box;
+}
+.q-nav-btn:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+    transform: scale(1.08);
+}
+.q-nav-btn.attempted {
+    background: #10b981 !important;
+    border-color: #059669 !important;
+    color: white !important;
+}
+
+.q-palette-legend {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: #64748b;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+.legend-dot.unattempted { background: #f1f5f9; border: 1px solid #cbd5e1; }
+.legend-dot.attempted { background: #10b981; }
+
+.toggle-palette-btn {
+    display: none;
+    width: 100%;
+    padding: 10px;
+    background: #334155;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 .q-card {
@@ -386,7 +510,7 @@ html, body {
     gap: 10px;
 }
 .q-text div {
-    word-wrap: break-word; /* Prevents overflow of unbroken query characters */
+    word-wrap: break-word;
 }
 
 .option-container {
@@ -420,7 +544,7 @@ html, body {
     height: 18px;
     accent-color: #2563eb;
     cursor: pointer;
-    flex-shrink: 0; /* Keeps layout from warping option selector dots */
+    flex-shrink: 0;
 }
 
 .option-label span {
@@ -448,19 +572,142 @@ html, body {
     color: #475569;
 }
 
+/* ── CUSTOM SUBMISSION CONFIRMATION MODAL ── */
+.custom-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.custom-modal-overlay.active {
+    display: flex;
+}
+
+.custom-modal-card {
+    background: white;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    text-align: center;
+    box-sizing: border-box;
+    animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.custom-modal-icon {
+    width: 60px;
+    height: 60px;
+    background: #ecfdf5;
+    color: #10b981;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin: 0 auto 16px auto;
+}
+
+.custom-modal-title {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.custom-modal-body {
+    margin: 0 0 24px 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.custom-modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-modal-cancel {
+    flex: 1;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-modal-cancel:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.btn-modal-confirm {
+    flex: 1;
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+}
+.btn-modal-confirm:hover {
+    background: #059669;
+}
+
 /* ── LAYOUT SCREEN BREAKPOINTS ── */
 @media screen and (max-width: 992px) {
     .main-container {
         flex-direction: column;
         height: auto;
-        overflow: visible; /* Allows page fallback scroll actions on mobile viewports */
+        overflow: visible;
     }
     .content {
         height: auto;
         overflow: visible;
     }
+    .exam-split-wrapper {
+        flex-direction: column-reverse;
+        height: auto;
+        overflow: visible;
+    }
+    .q-palette-container {
+        width: 100%;
+        height: auto;
+        display: none;
+    }
+    .q-palette-container.active {
+        display: flex;
+    }
+    .q-palette-grid {
+        overflow-y: visible;
+    }
+    .toggle-palette-btn {
+        display: flex;
+    }
     .questions-scroll-viewport {
-        overflow-y: visible; /* Prevents double scrolling conflicts on portable touch screens */
+        overflow-y: visible;
         padding-right: 0;
     }
 }
@@ -511,7 +758,7 @@ html, body {
         display: inline-flex;
     }
 }
-/* ── SCREENSHOT-ATTEMPT BLUR OVERLAY (best-effort, PrintScreen key only) ── */
+
 .secure-workspace.screenshot-blur {
     filter: blur(25px);
     transition: filter 0.05s ease-in;
@@ -576,104 +823,166 @@ html, body {
                         </div>
                     </div>
                     <?php endif; ?>
+
+                    <button type="button" class="toggle-palette-btn" onclick="togglePalette()">
+                        <i class="fa fa-th"></i> Toggle Question Overview Map
+                    </button>
                 </div>
 
-                <div class="questions-scroll-viewport">
-                    <form method="POST" id="mcqExamForm">
-                    <?php
-                    $i = 1;
-                    foreach($qids as $qid) {
-                        if(!isset($questionsArray[$qid])) continue;
-                        $row = $questionsArray[$qid];
-                        $userAns = $answers[$qid] ?? null;
-                        $correctAns = $row['correct_option'];
-                        $dbFeedback = !empty($row['feedback']) ? trim($row['feedback']) : null;
-                        ?>
+                <div class="exam-split-wrapper">
+                    <div class="questions-scroll-viewport" id="questionsViewport">
+                        <form method="POST" id="mcqExamForm">
+                        <?php
+                        $i = 1;
+                        foreach($qids as $qid) {
+                            if(!isset($questionsArray[$qid])) continue;
+                            $row = $questionsArray[$qid];
+                            $userAns = $answers[$qid] ?? null;
+                            $correctAns = $row['correct_option'];
+                            $dbFeedback = !empty($row['feedback']) ? trim($row['feedback']) : null;
+                            ?>
 
-                        <div class="q-card">
-                            <div class="q-text">
-                                <span><?php echo $i; ?>.</span>
-                                <div><?php echo htmlspecialchars($row['question']); ?></div>
-                            </div>
+                            <div class="q-card" id="q-card-<?php echo $i; ?>">
+                                <div class="q-text">
+                                    <span><?php echo $i; ?>.</span>
+                                    <div><?php echo htmlspecialchars($row['question']); ?></div>
+                                </div>
 
-                            <div class="option-container">
-                            <?php foreach(['A','B','C','D'] as $opt){ 
-                                $optionText = $row['option_'.strtolower($opt)];
-                                $isCorrectOption = ($opt === $correctAns);
-                                
-                                $styleRule = "";
-                                if ($is_submitted) {
-                                    if ($isCorrectOption) {
-                                        $styleRule = "background: #d1fae5; border-color: #34d399; color: #065f46; font-weight: 600;";
-                                    } elseif ($userAns == $opt && !$isCorrectOption) {
-                                        $styleRule = "background: #fee2e2; border-color: #f87171; color: #991b1b;";
+                                <div class="option-container">
+                                <?php foreach(['A','B','C','D'] as $opt){ 
+                                    $optionText = $row['option_'.strtolower($opt)];
+                                    $isCorrectOption = ($opt === $correctAns);
+                                    
+                                    $styleRule = "";
+                                    if ($is_submitted) {
+                                        if ($isCorrectOption) {
+                                            $styleRule = "background: #d1fae5; border-color: #34d399; color: #065f46; font-weight: 600;";
+                                        } elseif ($userAns == $opt && !$isCorrectOption) {
+                                            $styleRule = "background: #fee2e2; border-color: #f87171; color: #991b1b;";
+                                        }
                                     }
-                                }
-                                ?>
+                                    ?>
 
-                                <label class="option-label" style="<?php echo $styleRule; ?>">
-                                    <input type="radio"
-                                           name="ans[<?php echo $qid; ?>]"
-                                           value="<?php echo $opt; ?>"
-                                           <?php if($userAns == $opt) echo "checked"; ?>
-                                           <?php if($is_submitted) echo "disabled"; ?> 
-                                    >
-                                    <span><strong><?php echo $opt; ?>.</strong> <?php echo htmlspecialchars($optionText); ?></span>
-                                </label>
+                                    <label class="option-label" style="<?php echo $styleRule; ?>">
+                                        <input type="radio"
+                                               name="ans[<?php echo $qid; ?>]"
+                                               value="<?php echo $opt; ?>"
+                                               data-qnum="<?php echo $i; ?>"
+                                               class="q-radio-input"
+                                               <?php if($userAns == $opt) echo "checked"; ?>
+                                               <?php if($is_submitted) echo "disabled"; ?> 
+                                        >
+                                        <span><strong><?php echo $opt; ?>.</strong> <?php echo htmlspecialchars($optionText); ?></span>
+                                    </label>
 
-                            <?php } ?>
+                                <?php } ?>
+                                </div>
+
+                                <?php if($is_submitted): ?>
+                                    <?php if($userAns == $correctAns): ?>
+                                        <div class="feedback-box feedback-correct">
+                                            <i class="fa fa-check-circle"></i> <strong>Correct!</strong> You selected Option <?php echo $userAns; ?>.
+                                            <?php if($dbFeedback): ?>
+                                                <div class="db-explanation"><strong>Rationale:</strong> <?php echo htmlspecialchars($dbFeedback); ?></div>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="feedback-box feedback-wrong">
+                                            <i class="fa fa-times-circle"></i> <strong>Incorrect.</strong> 
+                                            Your choice: <code><?php echo $userAns ? 'Option '.$userAns : 'Skipped'; ?></code> | 
+                                            Correct Reference: <span style="text-decoration: underline; font-weight: bold;">Option <?php echo $correctAns; ?></span>
+                                            <?php if($dbFeedback): ?>
+                                                <div class="db-explanation"><strong>Rationale:</strong> <?php echo htmlspecialchars($dbFeedback); ?></div>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </div>
 
-                            <?php if($is_submitted): ?>
-                                <?php if($userAns == $correctAns): ?>
-                                    <div class="feedback-box feedback-correct">
-                                        <i class="fa fa-check-circle"></i> <strong>Correct!</strong> You selected Option <?php echo $userAns; ?>.
-                                        <?php if($dbFeedback): ?>
-                                            <div class="db-explanation"><strong>Rationale:</strong> <?php echo htmlspecialchars($dbFeedback); ?></div>
-                                        <?php endif; ?>
-                                    </div>
-                                <?php else: ?>
-                                    <div class="feedback-box feedback-wrong">
-                                        <i class="fa fa-times-circle"></i> <strong>Incorrect.</strong> 
-                                        Your choice: <code><?php echo $userAns ? 'Option '.$userAns : 'Skipped'; ?></code> | 
-                                        Correct Reference: <span style="text-decoration: underline; font-weight: bold;">Option <?php echo $correctAns; ?></span>
-                                        <?php if($dbFeedback): ?>
-                                            <div class="db-explanation"><strong>Rationale:</strong> <?php echo htmlspecialchars($dbFeedback); ?></div>
-                                        <?php endif; ?>
-                                    </div>
-                                <?php endif; ?>
-                            <?php endif; ?>
+                        <?php $i++; } ?>
+
+                        <button type="button" 
+                                id="headerSubmitExamBtn" 
+                                class="btn-submit btn-submit-header" 
+                                onclick="openConfirmModal()"
+                                <?php if($is_submitted) echo "disabled"; ?>>
+                            <i class="fa fa-paper-plane"></i> Submit Exam
+                        </button>
+
+                        <input type="hidden" name="submit_exam" value="1">
+                        <div style="margin-top: 30px; margin-bottom: 5px;">
+                            <button type="button" 
+                                    id="submitExamBtn"
+                                    class="btn-submit" 
+                                    onclick="openConfirmModal()"
+                                    <?php if($is_submitted) echo "disabled"; ?>>
+                                <i class="fa fa-paper-plane"></i> <?php echo $is_submitted ? "Results Processed Successfully" : "Finalize & Submit Exam"; ?>
+                            </button>
                         </div>
                         
-                        
-
-                    <?php $i++; } ?>
-                     <button type="button" 
-                                        id="headerSubmitExamBtn" 
-                                        class="btn-submit btn-submit-header" 
-                                        onclick="triggerFormSubmission()">
-                                    <i class="fa fa-paper-plane"></i> Submit Exam
-                                </button>
-
-                    <input type="hidden" name="submit_exam" value="1">
-                    <div style="margin-top: 30px; margin-bottom: 5px;">
-                        <button type="submit" 
-                                id="submitExamBtn"
-                                class="btn-submit" 
-                                <?php if($is_submitted) echo "disabled"; ?>>
-                            <i class="fa fa-paper-plane"></i> <?php echo $is_submitted ? "Results Processed Successfully" : "Finalize & Submit Exam"; ?>
-                        </button>
-                        
+                        </form>
                     </div>
-                    
-                    </form>
-                    
+
+                    <!-- Right Side Compact Circular Question Palette Container -->
+                    <div class="q-palette-container" id="qPaletteContainer">
+                        <div class="q-palette-header">
+                            <h4><i class="fa fa-th-large"></i> Question Map</h4>
+                        </div>
+
+                        <div class="q-status-summary">
+                            <span>Attempted: <strong id="attemptedCount">0</strong> / <?php echo count($qids); ?></span>
+                        </div>
+
+                        <div class="q-palette-grid">
+                            <?php 
+                            $qNum = 1;
+                            foreach($qids as $qid) {
+                                $hasAttempted = isset($answers[$qid]) && $answers[$qid] !== '';
+                                ?>
+                                <button type="button" 
+                                        class="q-nav-btn <?php echo $hasAttempted ? 'attempted' : ''; ?>" 
+                                        id="q-nav-<?php echo $qNum; ?>" 
+                                        onclick="scrollToQuestion(<?php echo $qNum; ?>)">
+                                    <?php echo $qNum; ?>
+                                </button>
+                            <?php 
+                                $qNum++;
+                            } 
+                            ?>
+                        </div>
+
+                        <div class="q-palette-legend">
+                            <div class="legend-item">
+                                <div class="legend-dot attempted"></div> Attempted
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot unattempted"></div> Unattempted
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
             <?php endif; ?>
         </div>
     </div>
 
+</div>
+
+<!-- CUSTOM CONFIRMATION MODAL -->
+<div class="custom-modal-overlay" id="confirmModal">
+    <div class="custom-modal-card">
+        <div class="custom-modal-icon">
+            <i class="fa fa-paper-plane"></i>
+        </div>
+        <h3 class="custom-modal-title">Submit Examination?</h3>
+        <p class="custom-modal-body">
+            Are you sure you want to finish and submit your answers? You cannot alter your responses once finalized.
+        </p>
+        <div class="custom-modal-actions">
+            <button type="button" class="btn-modal-cancel" onclick="closeConfirmModal()">Cancel</button>
+            <button type="button" class="btn-modal-confirm" onclick="confirmFormSubmission()">Confirm & Submit</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -688,22 +997,90 @@ function toggleFeedback() {
     });
 }
 
-// Intercepts the top sticky bar button clicks and targets the main form container
-function triggerFormSubmission() {
+/* ── CUSTOM CONFIRMATION MODAL ENGINE ── */
+function openConfirmModal() {
+    const modal = document.getElementById('confirmModal');
+    if (modal) modal.classList.add('active');
+}
+
+function closeConfirmModal() {
+    const modal = document.getElementById('confirmModal');
+    if (modal) modal.classList.remove('active');
+}
+
+function confirmFormSubmission() {
     const targetForm = document.getElementById('mcqExamForm');
     const bottomSubmitBtn = document.getElementById('submitExamBtn');
     const topSubmitBtn = document.getElementById('headerSubmitExamBtn');
 
-    if (targetForm && confirm("Are you sure you want to complete and submit this examination?")) {
+    if (targetForm) {
         if(bottomSubmitBtn) bottomSubmitBtn.disabled = true;
         if(topSubmitBtn) topSubmitBtn.disabled = true;
         
-        // RESET TIMER ON INTENTIONAL USER SUBMIT
         localStorage.removeItem('exam_end_timestamp');
-        
         targetForm.submit();
     }
 }
+
+// Close modal if user clicks outside of the card area
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('confirmModal');
+    if (e.target === modal) {
+        closeConfirmModal();
+    }
+});
+
+/* ── RIGHT-SIDE QUESTION PALETTE REALTIME ENGINE ── */
+function scrollToQuestion(qNum) {
+    const card = document.getElementById('q-card-' + qNum);
+    const viewport = document.getElementById('questionsViewport');
+    
+    if (card && viewport) {
+        if (window.innerWidth > 992) {
+            const cardTop = card.offsetTop - viewport.offsetTop - 10;
+            viewport.scrollTo({ top: cardTop, behavior: 'smooth' });
+        } else {
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+}
+
+function updateAttemptCount() {
+    const radioInputs = document.querySelectorAll('.q-radio-input');
+    const attemptedQuestions = new Set();
+
+    radioInputs.forEach(radio => {
+        if (radio.checked) {
+            const qnum = radio.getAttribute('data-qnum');
+            attemptedQuestions.add(qnum);
+            const navBtn = document.getElementById('q-nav-' + qnum);
+            if (navBtn) navBtn.classList.add('attempted');
+        }
+    });
+
+    const countDisplay = document.getElementById('attemptedCount');
+    if (countDisplay) {
+        countDisplay.innerText = attemptedQuestions.size;
+    }
+}
+
+function togglePalette() {
+    const palette = document.getElementById('qPaletteContainer');
+    if (palette) {
+        palette.classList.toggle('active');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateAttemptCount();
+
+    const radioInputs = document.querySelectorAll('.q-radio-input');
+    radioInputs.forEach(radio => {
+        radio.addEventListener('change', function() {
+            updateAttemptCount();
+        });
+    });
+});
 
 /* ── 45-MINUTE PERSISTENT INTEGRATED ENGINE ── */
 (function() {
@@ -713,11 +1090,10 @@ function triggerFormSubmission() {
         return;
     }
 
-    const durationLimitSeconds = 2700; // 45 Minutes context window (45 * 60)
+    const durationLimitSeconds = 2700;
     let endTimestamp = localStorage.getItem('exam_end_timestamp');
     const currentTimestamp = Date.now();
 
-    // FAILSAFE FORCE RE-ALIGNMENT: Clear outdated or abnormal cache variations instantly
     if (endTimestamp) {
         const remainingTestTime = Math.floor((endTimestamp - currentTimestamp) / 1000);
         if (remainingTestTime <= 0 || remainingTestTime > durationLimitSeconds) {
@@ -726,7 +1102,6 @@ function triggerFormSubmission() {
         }
     }
 
-    // Initialize cleanly if no timestamp exists
     if (!endTimestamp) {
         endTimestamp = Date.now() + (durationLimitSeconds * 1000);
         localStorage.setItem('exam_end_timestamp', endTimestamp);
@@ -745,7 +1120,6 @@ function triggerFormSubmission() {
         let displayMinutes = Math.floor(totalRemainingSeconds / 60);
         let displaySeconds = totalRemainingSeconds % 60;
 
-        // Apply string padding masks
         displayMinutes = displayMinutes < 10 ? "0" + displayMinutes : displayMinutes;
         displaySeconds = displaySeconds < 10 ? "0" + displaySeconds : displaySeconds;
 
@@ -753,16 +1127,13 @@ function triggerFormSubmission() {
             clockDisplay.innerText = `${displayMinutes}:${displaySeconds}`;
         }
 
-        // Apply warning styles if remaining time drops below 5 minutes
         if (totalRemainingSeconds <= 300 && timerContainer) {
             timerContainer.classList.add('timer-urgent');
         }
 
-        // Handle structural zero limit termination rules
         if (totalRemainingSeconds <= 0) {
             clearInterval(countdownInterval);
             
-            // RESET TIMER ON TIMEOUT SUBMIT
             localStorage.removeItem('exam_end_timestamp');
             
             if (targetForm) {
@@ -773,11 +1144,9 @@ function triggerFormSubmission() {
         }
     }
 
-    // Call once explicitly to bypass 1-second render lag delay
     updateCountdown();
     const countdownInterval = setInterval(updateCountdown, 1000);
 
-    // RESET TIMER IF MAIN FORM IS SUBMITTED DIRECTLY (e.g., fallback enter key presses)
     if(targetForm) {
         targetForm.addEventListener('submit', function() {
             localStorage.removeItem('exam_end_timestamp');
@@ -785,16 +1154,14 @@ function triggerFormSubmission() {
     }
 })();
 
-/* ── FEEDBACK BUTTON UNLOCK ENGINE (auto-enables at 7:10 PM Nepal Time) ── */
+/* ── FEEDBACK BUTTON UNLOCK ENGINE ── */
 (function() {
     const feedbackBtn = document.getElementById('feedbackToggleBtn');
-    if (!feedbackBtn) return; // Not applicable unless exam already submitted
+    if (!feedbackBtn) return;
 
     const alreadyUnlocked = <?php echo $feedbackUnlocked ? 'true' : 'false'; ?>;
-    if (alreadyUnlocked) return; // Nothing to poll for, button is already enabled server-side
+    if (alreadyUnlocked) return;
 
-    // Unlock timestamp (7:10 PM Nepal Time today), sent from PHP so JS
-    // doesn't need to guess the visitor's local timezone.
     const feedbackUnlockTimestampMs = <?php echo $feedbackUnlockTimestampMs; ?>;
     const feedbackBtnLabel = document.getElementById('feedbackBtnLabel');
 
@@ -836,7 +1203,8 @@ function triggerFormSubmission() {
         navigator.clipboard.writeText('Security Warning: Active assessment monitoring active. Action Logged.');
     });
 })();
-/* ── FOCUS/VISIBILITY BLUR TRIGGER (best-effort; fires on ANY focus loss) ── */
+
+/* ── FOCUS/VISIBILITY BLUR TRIGGER ── */
 (function() {
     const workspace = document.querySelector('.secure-workspace');
     if (!workspace) return;
@@ -859,7 +1227,6 @@ function triggerFormSubmission() {
         }
     });
 
-    // Still catch PrintScreen explicitly for browsers/OS where it IS detectable
     document.addEventListener('keyup', function(e) {
         if (e.key === 'PrintScreen' || e.keyCode === 44) {
             blurNow();

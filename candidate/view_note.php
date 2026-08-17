@@ -89,11 +89,37 @@ html, body {
     align-items: center;
 }
 
+.workspace-bar-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .workspace-bar h3 {
     margin: 0;
     font-size: 16px;
     color: #0f172a;
     font-weight: 700;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
 }
 
 .workspace-badge {
@@ -142,7 +168,12 @@ html, body {
             
             <!-- Metadata Tracking Ribbon Bar Layout -->
             <div class="workspace-bar">
-                <h3><i class="fa fa-file-text" style="color: #2563eb; margin-right: 8px;"></i> <?php echo htmlspecialchars($note['title']); ?></h3>
+                <div class="workspace-bar-title">
+                    <a href="../candidate/notes.php" class="back-btn" title="Go Back">
+                        <i class="fa fa-arrow-left"></i>
+                    </a>
+                    <h3><i class="fa fa-file-text" style="color: #2563eb; margin-right: 8px;"></i> <?php echo htmlspecialchars($note['title']); ?></h3>
+                </div>
                 <span class="workspace-badge"><i class="fa fa-lock"></i> Protected View Mode</span>
             </div>
 

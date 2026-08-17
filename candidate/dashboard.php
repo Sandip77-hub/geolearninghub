@@ -65,21 +65,7 @@ $total_sets = $mcq_sets_total + $theory_sets_total;
 <style>
 /* ── CORE LAYOUT ── */
 html, body { max-width: 100%; overflow-x: hidden; }
-
-.main-container {
-    display: flex;
-    width: 100%;
-    min-height: calc(100vh - 50px);
-    box-sizing: border-box;
-
-    /* Was a hardcoded 100px, which didn't match the sidebar's real width
-       (260px expanded / 70px collapsed) and either left a gap or let the
-       sidebar overlap content depending on screen size. Now synced to the
-       same variables sidebar.php declares. */
-    padding-left: var(--sidebar-width, 260px);
-    padding-top: var(--header-height, 68px);
-}
-
+.main-container { display: flex; width: 100%; min-height: calc(100vh - 50px); box-sizing: border-box; padding-left: 100px; }
 .content { padding: 20px; flex: 1; min-width: 0; box-sizing: border-box; }
 
 /* ── NOTICES STYLING ── */
@@ -118,52 +104,6 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @keyframes modalFadeIn {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
-}
-
-/* ── RESPONSIVE MEDIA OVERRIDES ── */
-@media screen and (max-width: 992px) {
-    .main-container {
-        /* Sidebar collapses to icon-only strip at this breakpoint */
-        padding-left: var(--sidebar-collapsed-width, 70px);
-        padding-top: var(--header-height-tablet, 60px);
-    }
-}
-
-@media screen and (max-width: 768px) {
-    .content { padding: 16px; }
-
-    .dashboard-cards { gap: 14px; }
-    .card { padding: 18px; gap: 14px; min-width: 100%; }
-    .card-icon { width: 56px; height: 56px; font-size: 26px; }
-    .card-info h2 { font-size: 22px; }
-    .card-info p { font-size: 13px; }
-
-    .notice-title { padding: 12px 16px; font-size: 15px; }
-    .notice-box { padding: 6px 16px; }
-
-    /* On narrow screens the edit button no longer fits floated beside the
-       text without crowding it, so it drops below the notice content
-       instead of overlapping. */
-    .notice-item { padding-right: 0; padding-bottom: 46px; }
-    .edit-notice-btn { top: auto; bottom: 8px; right: 0; }
-}
-
-@media screen and (max-width: 480px) {
-    .main-container {
-        padding-top: var(--header-height-mobile, 54px);
-    }
-
-    .content { padding: 12px; }
-
-    .card { flex-direction: column; align-items: flex-start; text-align: left; padding: 16px; }
-    .card-icon { width: 48px; height: 48px; font-size: 22px; }
-    .card-info h2 { font-size: 20px; }
-
-    .modal-content { width: 92%; padding: 18px; }
-    .modal-header h3 { font-size: 16px; }
-    .form-group input, .form-group textarea { font-size: 13px; }
-    .modal-footer { flex-direction: column-reverse; gap: 8px; }
-    .modal-footer button { width: 100%; }
 }
 </style>
 
