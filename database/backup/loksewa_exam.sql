@@ -1042,3 +1042,23 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+ALTER TABLE `notes` ADD `chapter_name` VARCHAR(100) DEFAULT 'General' AFTER `title`;
+INSERT INTO `chapters` (`id`, `chapter_name`) VALUES (1, 'General / Unassigned');
+UPDATE `notes` SET `chapter_id` = 1 WHERE `chapter_id` NOT IN (SELECT `id` FROM `chapters`);
+ALTER TABLE `notes`
+ADD CONSTRAINT `fk_notes_chapter` 
+FOREIGN KEY (`chapter_id`) REFERENCES `chapters` (`id`) ON DELETE CASCADE;
+ALTER TABLE `chapters` ADD `image_path` VARCHAR(255) DEFAULT NULL AFTER `chapter_name`;
+
+-- 1. Drop existing constraint if present
+ALTER TABLE notes DROP FOREIGN KEY fk_notes_chapter;
+
+-- 2. Clean up any orphaned notes (notes pointing to non-existent chapters)
+DELETE FROM notes WHERE chapter_id NOT IN (SELECT id FROM chapters);
+
+-- 3. Add foreign key with ON DELETE CASCADE
+ALTER TABLE notes 
+ADD CONSTRAINT fk_notes_chapter 
+FOREIGN KEY (chapter_id) REFERENCES chapters(id) 
+ON DELETE CASCADE;

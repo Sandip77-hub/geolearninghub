@@ -1,15 +1,13 @@
 <?php
 session_start();
 include("../includes/db.php");
-include("../includes/header.php");
 
 $set_id = intval($_GET['id']);
-$showToast = false;
 
 /* =========================
    SCHEDULE EXAM SUBMISSION
 ========================= */
-if(isset($_POST['schedule_exam'])){
+if (isset($_POST['schedule_exam'])) {
 
     $start_datetime = mysqli_real_escape_string($conn, $_POST['start_datetime']);
     $end_datetime   = mysqli_real_escape_string($conn, $_POST['end_datetime']);
@@ -17,11 +15,15 @@ if(isset($_POST['schedule_exam'])){
     $sql = "INSERT INTO active_mcq_exam (set_id, start_datetime, end_datetime)
             VALUES ('$set_id', '$start_datetime', '$end_datetime')";
             
-    if(mysqli_query($conn, $sql)) {
-        // Set flag to trigger internal toast confirmation instead of redirecting
-        $showToast = true;
+    if (mysqli_query($conn, $sql)) {
+        // Redirect directly to questions_bank.php with success flag
+        header("Location: questions_bank.php?msg=mcq_scheduled");
+        exit();
     }
 }
+
+// Include layout headers ONLY after processing potential redirects
+include("../includes/header.php");
 ?>
 
 <style>
@@ -43,7 +45,7 @@ body, html {
 .content {
     flex: 1;
     padding: 20px;
-    min-width: 0; /* Prevents overflow layout bugs on narrow mobile screens */
+    min-width: 0;
     box-sizing: border-box;
 }
 
@@ -71,7 +73,7 @@ body, html {
     gap: 20px;
     align-items: flex-end;
     margin-bottom: 25px;
-    flex-wrap: wrap; /* Automatically wraps elements vertically on small screens */
+    flex-wrap: wrap;
 }
 
 .form-group {
@@ -120,36 +122,6 @@ body, html {
     background: #1d4ed8;
 }
 
-/* SUCCESS TOAST FLYOUT STYLING */
-.toast {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    min-width: 300px;
-    padding: 15px 20px;
-    border-radius: 10px;
-    color: white;
-    font-weight: bold;
-    z-index: 9999;
-    background: #16a34a;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    box-sizing: border-box;
-}
-
-@keyframes slideIn {
-    from { opacity: 0; transform: translateX(100%); }
-    to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fadeOut {
-    from { opacity: 1; transform: translateX(0); }
-    to { opacity: 0; transform: translateY(-20px); }
-}
-
 /* ── RESPONSIVE COMPONENT LAYOUT MEDIA QUERY ── */
 @media screen and (max-width: 768px) {
     .main-container {
@@ -175,21 +147,13 @@ body, html {
     }
 
     .form-group {
-        min-width: 100%; /* Stacks layout fields entirely onto individual lines */
+        min-width: 100%;
     }
 
     .btn {
         width: 100%;
         text-align: center;
         padding: 14px;
-    }
-
-    .toast {
-        left: 20px;
-        right: 20px;
-        min-width: unset;
-        justify-content: center;
-        text-align: center;
     }
 }
 </style>
@@ -199,13 +163,6 @@ body, html {
 <?php include("../includes/sidebar.php"); ?>
 
 <div class="content">
-
-    <?php if($showToast): ?>
-    <div id="success-toast" class="toast">
-        <i class="fa-solid fa-circle-check"></i>
-        <span>MCQ Exam Scheduled Successfully!</span>
-    </div>
-    <?php endif; ?>
 
     <div class="page-box">
 
@@ -247,20 +204,5 @@ body, html {
 </div>
 
 </div>
-
-<script>
-// Handles dismissing the live inline toast message container interface after 2.5 seconds
-<?php if($showToast): ?>
-setTimeout(function() {
-    let toastElement = document.getElementById("success-toast");
-    if(toastElement) {
-        toastElement.style.animation = "fadeOut 0.4s ease forwards";
-        setTimeout(function() {
-            toastElement.remove();
-        }, 400); // Wait for fadeout keyframe timeline to complete fully before dropping element nodes
-    }
-}, 2500);
-<?php endif; ?>
-</script>
 
 <?php include("../includes/footer.php"); ?>

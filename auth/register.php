@@ -1,5 +1,12 @@
 <?php
+session_start();
 include("../includes/db.php");
+
+// Import PHPMailer classes
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+require '../vendor/autoload.php'; // Ensure Composer autoload path is correct
 
 if(isset($_POST['register'])){
     $name = trim($_POST['name']);
@@ -8,30 +15,70 @@ if(isset($_POST['register'])){
 
     if(empty($name) || empty($email) || empty($password)){
         $error = "Please fill all fields";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = "Invalid email format.";
     } elseif (strlen($password) < 8) {
         $error = "Password must be at least 8 characters long.";
     } else {
+        // Check if email already exists in DB
         $check_stmt = mysqli_prepare($conn, "SELECT id FROM users WHERE email = ?");
         mysqli_stmt_bind_param($check_stmt, "s", $email);
         mysqli_stmt_execute($check_stmt);
         mysqli_stmt_store_result($check_stmt);
 
-        if(mysqli_num_rows($check_stmt) > 0){
+        if(mysqli_stmt_num_rows($check_stmt) > 0){
             $error = "Email already exists";
             mysqli_stmt_close($check_stmt);
         } else {
             mysqli_stmt_close($check_stmt);
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-            $insert_stmt = mysqli_prepare($conn, "INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)");
-            mysqli_stmt_bind_param($insert_stmt, "sss", $name, $email, $hash);
 
-            if(mysqli_stmt_execute($insert_stmt)){
-                mysqli_stmt_close($insert_stmt);
-                header("Location: login.php?success=1");
+            // Generate 6-digit OTP and set 10-min expiry
+            $otp = rand(100000, 999999);
+            $otp_expiry = time() + (10 * 60);
+
+            // Store user details & OTP in Session temporarily
+            $_SESSION['pending_user'] = [
+                'name' => $name,
+                'email' => $email,
+                'password' => password_hash($password, PASSWORD_DEFAULT),
+                'otp' => $otp,
+                'otp_expiry' => $otp_expiry
+            ];
+
+            // Send OTP Email via PHPMailer
+            $mail = new PHPMailer(true);
+
+            try {
+                // cPanel SMTP Server Settings
+                $mail->isSMTP();
+                $mail->Host       = 'mail.geolearninghub.com'; 
+                $mail->SMTPAuth   = true;
+                $mail->Username   = 'admin@geolearninghub.com'; 
+                $mail->Password   = 'eiuFhtbCi8NVcpf'; 
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                $mail->Port       = 465;
+
+                // Recipients & Content
+                $mail->setFrom('admin@geolearninghub.com', 'GeoLearning Hub');
+                $mail->addAddress($email, $name);
+
+                $mail->isHTML(true);
+                $mail->Subject = 'Verify Your Email - GeoLearning Hub';
+                $mail->Body    = "
+                    <h2>Hello $name,</h2>
+                    <p>Thank you for signing up for GeoLearning Hub. Your OTP code for email verification is:</p>
+                    <h1 style='color: #3b82f6; letter-spacing: 2px;'>$otp</h1>
+                    <p>This code is valid for 10 minutes. Do not share this code with anyone.</p>
+                ";
+
+                $mail->send();
+
+                // Redirect to OTP verification page
+                header("Location: verify-otp.php");
                 exit;
-            } else {
-                $error = "Something went wrong. Please try again.";
-                mysqli_stmt_close($insert_stmt);
+
+            } catch (Exception $e) {
+                $error = "Could not send verification email. Mailer Error: {$mail->ErrorInfo}";
             }
         }
     }
@@ -98,10 +145,10 @@ if(isset($_POST['register'])){
 
         <form method="POST">
             <label>Full Name</label>
-            <input type="text" name="name" required>
+            <input type="text" name="name" value="<?php echo isset($_POST['name']) ? htmlspecialchars($_POST['name']) : ''; ?>" required>
 
             <label>Email Address</label>
-            <input type="email" name="email" required>
+            <input type="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required>
 
             <label>Password</label>
             <div class="password-wrapper">
