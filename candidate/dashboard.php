@@ -68,6 +68,25 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .main-container { display: flex; width: 100%; min-height: calc(100vh - 50px); box-sizing: border-box; padding-left: 100px; }
 .content { padding: 20px; flex: 1; min-width: 0; box-sizing: border-box; }
 
+/* ── DASHBOARD HEADER WITH LOGO ── */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
+    margin: 0;
+}
+
+.dashboard-logo {
+    height: 80px;
+    width: auto;
+    object-fit: contain;
+    margin-right: 25px;
+}
+
 /* ── NOTICES STYLING ── */
 .notice-container { background: white; border-radius: 10px; box-shadow: 0px 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; overflow: hidden; }
 .notice-title { background: #f1f5f9; padding: 15px 20px; font-weight: bold; color: #1e293b; border-bottom: 1px solid #e2e8f0; }
@@ -83,6 +102,57 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .card-icon { font-size: 35px; color: #3b82f6; background: #eff6ff; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
 .card-info h2 { margin: 0; font-size: 28px; color: #1e293b; }
 .card-info p { margin: 4px 0 0 0; color: #64748b; font-weight: 500; }
+
+/* ── EQUAL SIZE PROMO CARDS (3-COLUMN GRID) ── */
+.promo-card {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+    width: 100%;
+    align-items: stretch;
+}
+
+.promo-banner,
+.promo-qr-container {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.06);
+    border-top: 4px solid #2563eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.promo-banner img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.promo-qr-container img {
+    width: 100%;
+    max-width: 150px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.promo-qr-container span {
+    margin-top: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
 
 /* ── MODAL DIALOG STYLING ── */
 .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 9999; }
@@ -105,13 +175,23 @@ html, body { max-width: 100%; overflow-x: hidden; }
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Responsive collapse for small screens */
+@media (max-width: 992px) {
+    .promo-card {
+        flex-direction: column;
+    }
+}
 </style>
 
 <div class="main-container">
     <?php include("../includes/sidebar.php"); ?>
 
     <div class="content">
-        <h1>Dashboard</h1>
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <img src="../assets/images/image.png" alt="Special Hand Book Logo" class="dashboard-logo">
+        </div>
 
         <div class="notice-container">
             <div class="notice-title">
@@ -180,7 +260,25 @@ html, body { max-width: 100%; overflow-x: hidden; }
                 </div>
             </div>
         </div>
-    </div>
+
+        <!-- ── PROMO CARDS (BOOK 1, BOOK 2, QR CODE) ── -->
+        <div class="promo-card">
+            <div class="promo-banner">
+                <img src="../assets/images/promo.jpeg" alt="Special Hand Book Booster Dose">
+            </div>
+            
+            <div class="promo-banner">
+                <img src="../assets/images/coverpage.jpeg" alt="Special Hand Book Amin Booster Dose 2nd Edition">
+            </div>
+            
+            <div class="promo-qr-container">
+                <img src="../assets/images/qr.jpeg" alt="QR Code">
+                <span><i class="fa fa-qrcode" style="color: #2563eb;"></i> Scan to Subscribe</span><br>
+                    <a href="https://www.youtube.com/@SpecialHandBookAmin">
+                    Special Hand Book,अमिन,चौथो तह - ई.सुदिप पौडेल</a>
+            </div>
+        </div>
+    </div> <!-- end .content -->
 </div>
 
 <!-- ── HIDDEN MODAL COMPONENT (Only functional for elevated roles) ── -->

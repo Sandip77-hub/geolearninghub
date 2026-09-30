@@ -105,14 +105,24 @@ if(isset($_POST['submit_exam']) && !$is_submitted && !empty($qids)){
     $_SESSION['answers'] = $answers;
     $score = 0;
 
+    // foreach($qids as $qid){
+    //     if(isset($questionsArray[$qid])) {
+    //         $correct_opt = $questionsArray[$qid]['correct_option'];
+    //         if(isset($answers[$qid]) && $answers[$qid] == $correct_opt){
+    //             $score++;
+    //         }
+    //     }
+    // }
+
     foreach($qids as $qid){
-        if(isset($questionsArray[$qid])) {
-            $correct_opt = $questionsArray[$qid]['correct_option'];
-            if(isset($answers[$qid]) && $answers[$qid] == $correct_opt){
-                $score++;
-            }
+    if(isset($questionsArray[$qid])) {
+        $correct_opt = strtoupper(trim($questionsArray[$qid]['correct_option']));
+        
+        if(isset($answers[$qid]) && strtoupper(trim($answers[$qid])) === $correct_opt){
+            $score++;
         }
     }
+}
 
     $_SESSION['score'] = $score;
     $_SESSION['exam_submitted'] = true;
