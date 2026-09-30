@@ -2,40 +2,54 @@
 session_start();
 include("../includes/db.php");
 
-// Redirect back if step 1 wasn't completed or session lost
-if (!isset($_SESSION['pending_user'])) {
-    header("Location: register.php");
+// 1. Detect which action flow the user is currently performing
+$mode = null;
+if (isset($_SESSION['pending_user'])) {
+    $mode = 'register';
+    $user_data = $_SESSION['pending_user'];
+} elseif (isset($_SESSION['reset_user'])) {
+    $mode = 'reset';
+    $user_data = $_SESSION['reset_user'];
+} else {
+    // If no valid session exists, send back to login
+    header("Location: login.php");
     exit;
 }
 
 if (isset($_POST['verify'])) {
-    // 1. Trim input and cast to string to prevent type issues
     $entered_otp = trim($_POST['otp']);
-    $pending = $_SESSION['pending_user'];
-    $stored_otp = (string)$pending['otp'];
+    $stored_otp  = (string)$user_data['otp'];
 
     if (empty($entered_otp)) {
         $error = "Please enter the OTP.";
-    } elseif (time() > $pending['otp_expiry']) {
-        $error = "OTP has expired. Please register again.";
-        unset($_SESSION['pending_user']);
+    } elseif (time() > $user_data['otp_expiry']) {
+        $error = "OTP has expired. Please try again.";
+        unset($_SESSION['pending_user'], $_SESSION['reset_user']);
     } elseif ($entered_otp !== $stored_otp) { 
-        // 2. Strict string comparison after trimming
         $error = "Invalid OTP code. Please check your email.";
     } else {
-        // OTP matches - Create the account in the Database
-        $insert_stmt = mysqli_prepare($conn, "INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)");
-        mysqli_stmt_bind_param($insert_stmt, "sss", $pending['name'], $pending['email'], $pending['password']);
+        // --- OTP IS VALID ---
+        if ($mode === 'register') {
+            // Flow A: Registration -> Insert user into Database
+            $insert_stmt = mysqli_prepare($conn, "INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)");
+            mysqli_stmt_bind_param($insert_stmt, "sss", $user_data['name'], $user_data['email'], $user_data['password']);
 
-        if (mysqli_stmt_execute($insert_stmt)) {
-            mysqli_stmt_close($insert_stmt);
-            unset($_SESSION['pending_user']); // Clear temporary registration data
+            if (mysqli_stmt_execute($insert_stmt)) {
+                mysqli_stmt_close($insert_stmt);
+                unset($_SESSION['pending_user']); // Clear temporary registration data
 
-            header("Location: login.php?success=verified");
+                header("Location: login.php?success=verified");
+                exit;
+            } else {
+                $error = "Database error. Failed to create account.";
+                mysqli_stmt_close($insert_stmt);
+            }
+        } elseif ($mode === 'reset') {
+            // Flow B: Password Reset -> Set verification flag and redirect to reset page
+            $_SESSION['reset_user']['otp_verified'] = true;
+
+            header("Location: reset_password.php");
             exit;
-        } else {
-            $error = "Database error. Failed to create account.";
-            mysqli_stmt_close($insert_stmt);
         }
     }
 }
@@ -70,8 +84,8 @@ if (isset($_POST['verify'])) {
         <span>GeoLearning Hub</span>
     </div>
     
-    <h2>VERIFY EMAIL</h2>
-    <p>We've sent a 6-digit OTP code to <br><strong><?php echo htmlspecialchars($_SESSION['pending_user']['email']); ?></strong></p>
+    <h2><?php echo ($mode === 'reset') ? 'VERIFY RESET CODE' : 'VERIFY EMAIL'; ?></h2>
+    <p>We've sent a 6-digit OTP code to <br><strong><?php echo htmlspecialchars($user_data['email']); ?></strong></p>
     <hr>
 
     <?php if (isset($error)): ?>
@@ -81,7 +95,9 @@ if (isset($_POST['verify'])) {
     <form method="POST">
         <label>Enter 6-Digit Code</label>
         <input type="text" name="otp" maxlength="6" required pattern="\d{6}" autocomplete="off">
-        <button type="submit" name="verify">Verify & Create Account</button>
+        <button type="submit" name="verify">
+            <?php echo ($mode === 'reset') ? 'Verify & Continue' : 'Verify & Create Account'; ?>
+        </button>
     </form>
 </div>
 
