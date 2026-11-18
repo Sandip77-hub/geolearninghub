@@ -291,6 +291,17 @@ $user_role = isset($_SESSION['role']) ? strtolower(trim($_SESSION['role'])) : 's
                 <i class="fa fa-user"></i> <span class="link-text">Profile</span>
             </a>
         </li>
+        <li>
+            <a href="/exam_system/candidate/contact.php">
+                <i class="fa fa-address-book"></i> <span class="link-text">Contact</span>
+            </a>
+        </li>
+        <li class="sidebar-item">
+    <a href="/exam_system/admin/view_queries.php" class="sidebar-link <?php echo basename($_SERVER['PHP_SELF']) == 'view_queries.php' ? 'active' : ''; ?>">
+        <i class="fa-solid fa-headset" style="width: 20px;"></i>
+        <span>Student Queries</span>
+    </a>
+</li>
     </ul>
 
 </div>

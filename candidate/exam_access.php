@@ -18,19 +18,9 @@ $type = $_GET['type'] ?? 'mcq';
 // (e.g., $_SESSION['is_admin'] == 1, $_SESSION['user_type'] == 'admin')
 
 
-// $is_admin = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
+$is_admin = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 
-// if ($is_admin) {
-//     if ($type == "mcq") {
-//         header("Location: mcq_exam.php");
-//     } else {
-//         header("Location: theory_exam.php");
-//     }
-//     exit;
-// }
-$allowed_roles = ['admin', 'student'];
-
-if (isset($_SESSION['role']) && in_array($_SESSION['role'], $allowed_roles)) {
+if ($is_admin) {
     if ($type == "mcq") {
         header("Location: mcq_exam.php");
     } else {
@@ -38,6 +28,16 @@ if (isset($_SESSION['role']) && in_array($_SESSION['role'], $allowed_roles)) {
     }
     exit;
 }
+// $allowed_roles = ['admin', 'student'];
+
+// if (isset($_SESSION['role']) && in_array($_SESSION['role'], $allowed_roles)) {
+//     if ($type == "mcq") {
+//         header("Location: mcq_exam.php");
+//     } else {
+//         header("Location: theory_exam.php");
+//     }
+//     exit;
+// }
 // ==========================================
 // PAYMENT VERIFICATION (For standard users)
 // ==========================================
@@ -72,7 +72,7 @@ if(mysqli_num_rows($check) > 0){
 
         // If an exam has been taken, or the admin marked the cycle completed, force a new payment form entry
         if(mysqli_num_rows($resultCheck) > 0 || $row['cycle_completed'] == "1"){
-            header("Location: payment_form.php?type=".$type);
+            header("Location: payment_qr.php?type=".$type);
             exit;
         }
 
@@ -94,8 +94,8 @@ if(mysqli_num_rows($check) > 0){
     }
 
 } else {
-    // No prior payment found on record
-    header("Location: payment_form.php?type=".$type);
+    // No payment record: Redirect to QR page first
+    header("Location: payment_qr.php?type=" . urlencode($type));
     exit;
 }
 ?>
